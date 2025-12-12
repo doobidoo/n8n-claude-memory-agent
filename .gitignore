@@ -1,0 +1,67 @@
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Credentials (never commit actual keys)
+credentials/*
+!credentials/ssh-credential-template.json
+
+# N8N specific
+.n8n/
+*.db
+*.sqlite
+
+# SSH keys (never commit private keys)
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# OS specific
+.DS_Store
+Thumbs.db
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Test outputs
+test-results/
+coverage/
+
+# Build outputs
+dist/
+build/
+out/
+
+# Package manager
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -1,0 +1,116 @@
+{
+  "name": "Claude Code AI Agent (NetworkChuck Style)",
+  "settings": {},
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate UUID for session ID\nfunction generateUUID() {\n  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {\n    const r = Math.random() * 16 | 0;\n    const v = c === 'x' ? r : (r & 0x3 | 0x8);\n    return v.toString(16);\n  });\n}\n\nconst sessionId = generateUUID();\nconst userPrompt = $input.item.json.prompt || \"Hello, can you help me with a task?\";\n\nreturn {\n  session_id: sessionId,\n  prompt: userPrompt,\n  continue_conversation: false\n};"
+      },
+      "name": "Generate Session ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "command": "=claude -p \"{{ $json.prompt }}\" --session-id {{ $json.session_id }}",
+        "cwd": "/root"
+      },
+      "name": "SSH - Initial Claude Command",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "sshPassword": {
+          "id": "1",
+          "name": "SSH Claude Server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.continue_conversation }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "name": "Continue Conversation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "command": "=claude -r \"{{ $json.follow_up_prompt }}\" --session-id {{ $json.session_id }}",
+        "cwd": "/root"
+      },
+      "name": "SSH - Resume Claude Session",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [1120, 200],
+      "credentials": {
+        "sshPassword": {
+          "id": "1",
+          "name": "SSH Claude Server"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate Session ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Session ID": {
+      "main": [
+        [
+          {
+            "node": "SSH - Initial Claude Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SSH - Initial Claude Command": {
+      "main": [
+        [
+          {
+            "node": "Continue Conversation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue Conversation?": {
+      "main": [
+        [
+          {
+            "node": "SSH - Resume Claude Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
